@@ -149,7 +149,8 @@ episodes: <episodes>
 | `<rating_num>` | Your numeric rating (0–5) | `4` |
 | `<user_notes>` | Personal notes or review commentary | `Superb direction and cinematography.` |
 | `<slug>` | The editable slug for filenames and URLs | `oppenheimer-movie-872585` or `silo-tv-125988-season-1` |
-| `<season>` | Season number (TV only) | `1` |
+| `<season>` | Season name or formatted season (TV only) | `Season 1` |
+| `<season_number>` / `<seasonNumber>` | Numeric season number (TV only) | `1` |
 
 #### Core TMDB Metadata Tags
 
