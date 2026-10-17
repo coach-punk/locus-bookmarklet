@@ -5,6 +5,12 @@
   <meta charset="utf-8" />
   <title>Locus TMDB Reviewer — Markdown Review Generator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://image.tmdb.org data: blob:; connect-src 'self' https://api.themoviedb.org; object-src 'none'; base-uri 'self';" />
+  <script>
+    if (window.top !== window.self) {
+      window.top.location = window.self.location;
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="alternate icon" href="favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1349,9 +1355,9 @@
         <strong>To make the bookmarklet work in Edge:</strong>
         <ol style="margin:6px 0 0 18px; padding:0;">
           <li>Run <code
-              style="background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:4px; color:#fff;">python3 -m http.server 8000</code>
+              style="background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:4px; color:#fff;">python3 -m http.server 8000 --bind 127.0.0.1</code>
             in your terminal.</li>
-          <li>Set the Target URL below to <strong><code>http://localhost:8000/tmdb-to-markdown.html</code></strong>.
+          <li>Set the Target URL below to <strong><code>http://localhost:8000/</code></strong>.
           </li>
         </ol>
       </div>
@@ -1360,7 +1366,7 @@
         <label for="generatorUrlInput">Generator Target URL</label>
         <div class="row">
           <input id="generatorUrlInput" type="text"
-            placeholder="file:///... or http://localhost:8000/tmdb-to-markdown.html" />
+            placeholder="http://localhost:8000/ or https://your-domain.com/" />
           <button id="resetUrlBtn" type="button" class="btn btn-secondary btn-autodetect">Auto-Detect</button>
         </div>
         <p class="hint-generator">
@@ -1396,13 +1402,13 @@
 
         <div class="server-callout">
           <strong>💻 Serving from a Local Folder (<code>file:///</code>) vs. Web Server:</strong><br />
-          If you open this directly from a folder (e.g. <code>file:///Users/.../tmdb-to-markdown.html</code>), note that
+          If you open this directly from a folder (e.g. <code>file:///Users/.../index.html</code>), note that
           some browsers (like Safari and Chrome) restrict scripts on <code>themoviedb.org</code> from opening local
           <code>file:///</code> URLs due to sandbox security.<br /><br />
           <strong>💡 Recommended:</strong> Run a lightweight local server in this directory:
-          <div class="code-pill">python3 -m http.server 8000</div>
-          Then open <a href="http://localhost:8000/tmdb-to-markdown.html" target="_blank" rel="noopener noreferrer"
-            class="link-sky">http://localhost:8000/tmdb-to-markdown.html</a>, click <strong>Auto-Detect</strong>
+          <div class="code-pill">python3 -m http.server 8000 --bind 127.0.0.1</div>
+          Then open <a href="http://localhost:8000/" target="_blank" rel="noopener noreferrer"
+            class="link-sky">http://localhost:8000/</a>, click <strong>Auto-Detect</strong>
           above, and save. The bookmarklet will work seamlessly across all browsers!
         </div>
       </div>
@@ -2036,20 +2042,28 @@ episodes: <episodes>
         }
       });
 
-      // URL Parsing
+      // URL Parsing & Validation
       function parseTmdbUrl(url) {
         try {
           const u = new URL(url.trim());
+          if (!u.hostname.includes('themoviedb.org')) {
+            return null;
+          }
           const path = u.pathname.replace(/\/+$/, '');
           const parts = path.split('/').filter(Boolean);
           if (parts.length >= 2) {
-            const type = parts[0]; // movie or tv
+            const type = parts[0].toLowerCase(); // movie or tv
+            if (type !== 'movie' && type !== 'tv') return null;
             const idPart = parts[1];
             const id = idPart.split('-')[0];
+            if (!/^\d+$/.test(id)) return null;
             let seasonNumber = null;
             const seasonIndex = parts.indexOf('season');
             if (seasonIndex >= 0 && parts.length > seasonIndex + 1) {
-              seasonNumber = parts[seasonIndex + 1];
+              const rawSeason = parts[seasonIndex + 1];
+              if (/^\d+$/i.test(rawSeason) || /^s\d+$/i.test(rawSeason)) {
+                seasonNumber = rawSeason;
+              }
             }
             return { type, id, seasonNumber, rawSlug: idPart.includes('-') ? idPart.replace(/^\d+-/, '') : '' };
           }
@@ -2075,12 +2089,19 @@ episodes: <episodes>
         if (!apikeyOrProxy) throw new Error('No API key or proxy configured. Click the settings gear in the top right to configure.');
         if (/^https?:\/\//i.test(apikeyOrProxy)) {
           const proxyUrl = new URL(apikeyOrProxy);
+          if (proxyUrl.protocol !== 'http:' && proxyUrl.protocol !== 'https:') {
+            throw new Error('Invalid proxy protocol. Must be HTTP or HTTPS.');
+          }
           proxyUrl.searchParams.set('path', path);
           const res = await fetch(proxyUrl.toString());
           if (!res.ok) throw new Error('Proxy error: ' + res.status);
           return res.json();
         } else {
-          const url = 'https://api.themoviedb.org/3' + path + (path.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(apikeyOrProxy) + '&language=en-US';
+          const sanitizedKey = apikeyOrProxy.trim();
+          if (!/^[a-zA-Z0-9_-]+$/.test(sanitizedKey)) {
+            throw new Error('Invalid TMDB API key format. Key should be alphanumeric.');
+          }
+          const url = 'https://api.themoviedb.org/3' + path + (path.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(sanitizedKey) + '&language=en-US';
           const res = await fetch(url);
           if (!res.ok) {
             if (res.status === 401) throw new Error('Invalid TMDB API Key. Please check your key in settings.');
@@ -2100,43 +2121,74 @@ episodes: <episodes>
         return '★'.repeat(full) + '☆'.repeat(empty);
       }
 
-      // Template Assembly Engine
+      // Security helpers for template assembly
+      function sanitizeField(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+          .replace(/-->/g, '--&gt;');
+      }
+
+      function safeFrontmatterField(str) {
+        if (!str) return '';
+        // Single-line frontmatter field: strip newlines and escape colons
+        return sanitizeField(str)
+          .replace(/[\r\n]+/g, ' ')
+          .replace(/:/g, '&#58;')
+          .trim();
+      }
+
+      function safeReplaceAll(str, search, replacement) {
+        if (!str || !search) return str || '';
+        return str.split(search).join(replacement);
+      }
+
+      function sanitizeSlug(slug) {
+        return String(slug || 'untitled')
+          .replace(/[\\/:\*\?"<>\|]+/g, '-')
+          .replace(/^\.+/, '')
+          .replace(/\s+/g, '-')
+          .trim() || 'untitled';
+      }
+
       // Template Assembly Engine
       function assembleTemplate(template, data) {
         let result = template;
 
         // 1. Title & frontmatter safe escaping
-        const escapedTitle = (data.title || '').replace(/:/g, '&#58;');
-        result = result.replace(/<title>/g, escapedTitle);
+        const escapedTitle = safeFrontmatterField(data.title);
+        result = safeReplaceAll(result, '<title>', escapedTitle);
 
         // 2. Original title & description
-        const origTitle = data.originalTitle || data.title || '';
-        result = result.replace(/<original_title>/g, origTitle.replace(/:/g, '&#58;'));
-        result = result.replace(/<description>/g, data.overview || '');
+        const origTitle = safeFrontmatterField(data.originalTitle || data.title);
+        result = safeReplaceAll(result, '<original_title>', origTitle);
+        result = safeReplaceAll(result, '<description>', safeFrontmatterField(data.overview));
 
         // 3. Dates
-        result = result.replace(/<release_date>/g, data.releaseDate || 'undated');
-        result = result.replace(/<premiereDate>/g, data.releaseDate || 'undated');
-        result = result.replace(/<date>/g, data.releaseDate || 'undated');
-        result = result.replace(/<year>/g, (data.releaseDate || '').split('-')[0] || '');
+        const safeReleaseDate = safeFrontmatterField(data.releaseDate || 'undated');
+        result = safeReplaceAll(result, '<release_date>', safeReleaseDate);
+        result = safeReplaceAll(result, '<premiereDate>', safeReleaseDate);
+        result = safeReplaceAll(result, '<date>', safeReleaseDate);
+        result = safeReplaceAll(result, '<year>', (data.releaseDate || '').split('-')[0] || '');
 
         // 4. Slug
-        result = result.replace(/<slug>/g, data.slug || 'untitled');
+        const safeSlug = sanitizeSlug(data.slug);
+        result = safeReplaceAll(result, '<slug>', safeSlug);
 
         // 4b. Season
         const rawSeason = data.seasonNumber !== null && data.seasonNumber !== undefined && data.seasonNumber !== '' ? String(data.seasonNumber) : '';
         const seasonNum = cleanSeason(rawSeason);
-        const seasonVal = data.season || (rawSeason ? formatSeason(rawSeason) : '');
-        result = result.replace(/<season>/g, seasonVal);
-        result = result.replace(/<season_name>/g, seasonVal);
-        result = result.replace(/<seasonName>/g, seasonVal);
-        result = result.replace(/<season_number>/g, seasonNum || rawSeason);
-        result = result.replace(/<seasonNumber>/g, seasonNum || rawSeason);
+        const seasonVal = safeFrontmatterField(data.season || (rawSeason ? formatSeason(rawSeason) : ''));
+        result = safeReplaceAll(result, '<season>', seasonVal);
+        result = safeReplaceAll(result, '<season_name>', seasonVal);
+        result = safeReplaceAll(result, '<seasonName>', seasonVal);
+        result = safeReplaceAll(result, '<season_number>', seasonNum || rawSeason);
+        result = safeReplaceAll(result, '<seasonNumber>', seasonNum || rawSeason);
 
         // 4c. Movie Length & TV Episodes
-        const lengthVal = data.length || (data.type === 'tv' && data.episodes ? `${data.episodes} episodes` : '');
-        const episodesVal = data.episodes !== null && data.episodes !== undefined && data.episodes !== '' ? String(data.episodes) : '';
-        const runtimeVal = data.length || (data.raw && data.raw.runtime ? `${data.raw.runtime} min` : '');
+        const lengthVal = safeFrontmatterField(data.length || (data.type === 'tv' && data.episodes ? `${data.episodes} episodes` : ''));
+        const episodesVal = safeFrontmatterField(data.episodes !== null && data.episodes !== undefined && data.episodes !== '' ? String(data.episodes) : '');
+        const runtimeVal = safeFrontmatterField(data.length || (data.raw && data.raw.runtime ? `${data.raw.runtime} min` : ''));
 
         // Conditional YAML line cleanup:
         // If movie (or no episodes), remove 'episodes: <episodes>' frontmatter line
@@ -2156,18 +2208,18 @@ episodes: <episodes>
           result = result.replace(/^season:\s*(?:<season>|<season_name>|<seasonName>|<season_number>|<seasonNumber>)?\r?\n/gm, '');
         }
 
-        result = result.replace(/<length>/g, lengthVal);
-        result = result.replace(/<episodes>/g, episodesVal);
-        result = result.replace(/<runtime>/g, runtimeVal);
+        result = safeReplaceAll(result, '<length>', lengthVal);
+        result = safeReplaceAll(result, '<episodes>', episodesVal);
+        result = safeReplaceAll(result, '<runtime>', runtimeVal);
 
         // 5. User Rating & Stars (<user_rating>, <user rating>, <stars>, <rating_num>)
         const userStars = data.userRating ? starString(data.userRating) : '';
         const userNum = data.userRating !== null && data.userRating !== undefined ? String(data.userRating) : '';
-        result = result.replace(/<user_rating>/g, userStars);
-        result = result.replace(/<user rating>/g, userStars);
-        result = result.replace(/<stars>/g, userStars);
-        result = result.replace(/<rating_num>/g, userNum);
-        result = result.replace(/<rating>/g, userStars || userNum);
+        result = safeReplaceAll(result, '<user_rating>', userStars);
+        result = safeReplaceAll(result, '<user rating>', userStars);
+        result = safeReplaceAll(result, '<stars>', userStars);
+        result = safeReplaceAll(result, '<rating_num>', userNum);
+        result = safeReplaceAll(result, '<rating>', userStars || userNum);
 
         // Legacy "## user rating" support
         if (data.userRating) {
@@ -2177,10 +2229,10 @@ episodes: <episodes>
         }
 
         // 6. User Notes (<user_notes>, <user notes>, <notes>)
-        const notesContent = (data.notes || '').trim();
-        result = result.replace(/<user_notes>/g, notesContent);
-        result = result.replace(/<user notes>/g, notesContent);
-        result = result.replace(/<notes>/g, notesContent);
+        const notesContent = sanitizeField((data.notes || '').trim());
+        result = safeReplaceAll(result, '<user_notes>', notesContent);
+        result = safeReplaceAll(result, '<user notes>', notesContent);
+        result = safeReplaceAll(result, '<notes>', notesContent);
 
         // Legacy Notes support: "**Notes**: user notes if any"
         if (notesContent) {
@@ -2193,32 +2245,32 @@ episodes: <episodes>
         result = result.replace(/^#+\s*\r?\n/gm, '');
 
         // 7. Tagline
-        if (data.tagline) {
-          result = result.replace(/<tagline>/g, data.tagline);
+        const cleanTagline = sanitizeField(data.tagline);
+        if (cleanTagline) {
+          result = safeReplaceAll(result, '<tagline>', cleanTagline);
         } else {
           // If tagline placeholder is on its own header line like ### <tagline>
           result = result.replace(/###\s*<tagline>\r?\n?/g, '');
-          result = result.replace(/<tagline>/g, '');
+          result = safeReplaceAll(result, '<tagline>', '');
         }
 
         // 8. Media URLs & Overview
-        result = result.replace(/<posterUrl>/g, data.posterUrl || '');
-        result = result.replace(/<backdropUrl>/g, data.backdropUrl || '');
-        result = result.replace(/<youtubeUrl>/g, data.youtubeUrl || '');
-        result = result.replace(/<overview>/g, data.overview || '');
-        result = result.replace(/<tmdbUrl>/g, data.tmdbUrl || '');
+        result = safeReplaceAll(result, '<posterUrl>', data.posterUrl || '');
+        result = safeReplaceAll(result, '<backdropUrl>', data.backdropUrl || '');
+        result = safeReplaceAll(result, '<youtubeUrl>', data.youtubeUrl || '');
+        result = safeReplaceAll(result, '<overview>', sanitizeField(data.overview || ''));
+        result = safeReplaceAll(result, '<tmdbUrl>', data.tmdbUrl || '');
 
         // 9. Extra standard metadata tags
-        result = result.replace(/<genres>/g, (data.genres || []).join(', '));
-        result = result.replace(/<voteAverage>/g, data.voteAverage !== null ? String(data.voteAverage) : '');
-        result = result.replace(/<vote_average>/g, data.voteAverage !== null ? String(data.voteAverage) : '');
+        result = safeReplaceAll(result, '<genres>', (data.genres || []).map(safeFrontmatterField).join(', '));
+        result = safeReplaceAll(result, '<voteAverage>', data.voteAverage !== null ? String(data.voteAverage) : '');
+        result = safeReplaceAll(result, '<vote_average>', data.voteAverage !== null ? String(data.voteAverage) : '');
 
         // 10. Dynamic TMDB raw fields (e.g. <runtime>, <budget>, <status>, <imdb_id>, etc.)
         if (data.raw && typeof data.raw === 'object') {
           for (const [k, v] of Object.entries(data.raw)) {
             if (v !== null && v !== undefined && typeof v !== 'object') {
-              const re = new RegExp(`<${k}>`, 'gi');
-              result = result.replace(re, String(v));
+              result = safeReplaceAll(result, `<${k}>`, sanitizeField(String(v)));
             }
           }
         }
@@ -2233,7 +2285,8 @@ episodes: <episodes>
         const assembled = assembleTemplate(activeTemplate, data);
         el('output').textContent = assembled;
 
-        const filename = `${data.releaseDate || 'undated'}-${data.slug}.md`;
+        const safeSlug = sanitizeSlug(data.slug);
+        const filename = `${data.releaseDate || 'undated'}-${safeSlug}.md`;
         el('filenameDisplay').textContent = filename;
         el('filenameDisplay').title = filename;
         el('download').dataset.filename = filename;
@@ -2437,7 +2490,8 @@ episodes: <episodes>
       // Download .md file
       el('download').addEventListener('click', () => {
         const text = el('output').textContent;
-        const filename = el('download').dataset.filename || 'review.md';
+        const rawFilename = el('download').dataset.filename || 'review.md';
+        const filename = sanitizeSlug(rawFilename.replace(/\.md$/i, '')) + '.md';
         const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -2456,13 +2510,29 @@ episodes: <episodes>
         return window.location.href.split('?')[0].split('#')[0];
       }
 
+      function sanitizeGeneratorUrl(url) {
+        const trimmed = (url || '').trim();
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            return parsed.href;
+          }
+          if (parsed.protocol === 'file:') {
+            return trimmed;
+          }
+        } catch (e) {}
+        return getDefaultGeneratorUrl();
+      }
+
       function getActiveGeneratorUrl() {
-        return (localStorage.getItem(STORAGE_GENERATOR_URL_KEY) || '').trim() || getDefaultGeneratorUrl();
+        return sanitizeGeneratorUrl(localStorage.getItem(STORAGE_GENERATOR_URL_KEY)) || getDefaultGeneratorUrl();
       }
 
       function generateBookmarkletCode(url) {
-        const cleanUrl = (url || getActiveGeneratorUrl()).trim();
-        return `javascript:(function(){const u=window.location.href;if(!u.includes('themoviedb.org')){alert('Please run this while on a TMDB page!');return;}const g='${cleanUrl}';if(g.startsWith('file:')){alert('Browser Security Error:\\n\\nMicrosoft Edge and Chrome block web pages from opening local file:// URLs.\\n\\nTo use this bookmarklet in Edge:\\n1. Run: python3 -m http.server 8000 in your project folder\\n2. Set your generator URL to http://localhost:8000/tmdb-to-markdown.html');return;}const w=window.open(g+'?url='+encodeURIComponent(u),'_blank');if(!w||w.closed||typeof w.closed==='undefined'){alert('Pop-up blocked or failed to open.\\n\\nPlease check Edge pop-up permissions for themoviedb.org or verify the generator URL:\\n'+g);}})();`;
+        const rawUrl = (url || getActiveGeneratorUrl()).trim();
+        const cleanUrl = sanitizeGeneratorUrl(rawUrl);
+        const safeTarget = JSON.stringify(cleanUrl);
+        return `javascript:(function(){const u=window.location.href;if(!u.includes('themoviedb.org')){alert('Please run this while on a TMDB page!');return;}const g=${safeTarget};if(g.startsWith('file:')){alert('Browser Security Error:\\n\\nMicrosoft Edge and Chrome block web pages from opening local file:// URLs.\\n\\nTo use this bookmarklet:\\n1. Run: python3 -m http.server 8000 --bind 127.0.0.1 in your project folder\\n2. Set your generator URL to http://localhost:8000/');return;}const w=window.open(g+'?url='+encodeURIComponent(u),'_blank','noopener,noreferrer');if(!w||w.closed||typeof w.closed==='undefined'){alert('Pop-up blocked or failed to open.\\n\\nPlease check browser pop-up permissions for themoviedb.org or verify the generator URL:\\n'+g);}})();`;
       }
 
       function updateBookmarkletUI() {

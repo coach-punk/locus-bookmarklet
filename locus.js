@@ -11,8 +11,8 @@ javascript:(function(){
   // Option A - Hosted on GitHub Pages (Recommended):
   //   URL: 'https://coach-punk.github.io/locus-bookmarklet/'
   //
-  // Option B - Serving from a local web server:
-  //   Run in project folder: python3 -m http.server 8000
+  // Option B - Serving from a local web server (bound to loopback 127.0.0.1):
+  //   Run in project folder: python3 -m http.server 8000 --bind 127.0.0.1
   //   URL: 'http://localhost:8000/'
   //
   // Option C - Local file URL (Note: Edge and Chrome strictly block opening file:/// from external websites):
@@ -20,13 +20,13 @@ javascript:(function(){
   const generatorUrl = 'http://localhost:8000/';
 
   if (generatorUrl.startsWith('file:')) {
-    alert('Browser Security Error:\n\nMicrosoft Edge and Chrome block web pages from opening local "file://" URLs.\n\nTo use this bookmarklet in Edge:\n1. Run: python3 -m http.server 8000 in your project folder\n2. Use: http://localhost:8000/tmdb-to-markdown.html as the generator URL');
+    alert('Browser Security Error:\n\nMicrosoft Edge and Chrome block web pages from opening local "file://" URLs.\n\nTo use this bookmarklet:\n1. Run: python3 -m http.server 8000 --bind 127.0.0.1 in your project folder\n2. Use: http://localhost:8000/ as the generator URL');
     return;
   }
 
-  const newTab = window.open(generatorUrl + '?url=' + encodeURIComponent(url), '_blank');
+  const newTab = window.open(generatorUrl + '?url=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer');
   if (!newTab || newTab.closed || typeof newTab.closed === 'undefined') {
-    alert('Pop-up blocked or failed to open.\n\nIf Edge blocked the pop-up, click the pop-up icon in the address bar to allow pop-ups from themoviedb.org.\n\nAlso ensure your local server is running at:\n' + generatorUrl);
+    alert('Pop-up blocked or failed to open.\n\nIf your browser blocked the pop-up, click the pop-up icon in the address bar to allow pop-ups from themoviedb.org.\n\nAlso ensure your local server is running at:\n' + generatorUrl);
   }
 })();
 

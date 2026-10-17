@@ -63,7 +63,7 @@ If you prefer running locally with Python:
 
 1. In this directory, launch a local web server:
    ```bash
-   python3 -m http.server 8000
+   python3 -m http.server 8000 --bind 127.0.0.1
    ```
 2. Visit **[http://localhost:8000/](http://localhost:8000/)** in your browser.
 3. Configure your API key in **⚙️ Preferences**.
