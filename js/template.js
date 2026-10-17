@@ -140,6 +140,7 @@ episodes: <episodes>
     if (!str) return '';
     return sanitizeField(str)
       .replace(/[\r\n]+/g, ' ')
+      .replace(/---/g, '—')
       .replace(/:/g, '&#58;')
       .trim();
   }
@@ -151,8 +152,9 @@ episodes: <episodes>
 
   function sanitizeSlug(slug) {
     return String(slug || 'untitled')
+      .replace(/\.\.+/g, '')
       .replace(/[\\/:\*\?"<>\|]+/g, '-')
-      .replace(/^\.+/, '')
+      .replace(/^-+|-+$/g, '')
       .replace(/\s+/g, '-')
       .trim() || 'untitled';
   }

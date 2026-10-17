@@ -3,7 +3,7 @@
   function parseTmdbUrl(url) {
     try {
       const u = new URL(url.trim());
-      if (!u.hostname.includes('themoviedb.org')) {
+      if (u.hostname !== 'themoviedb.org' && !u.hostname.endsWith('.themoviedb.org')) {
         return null;
       }
       const path = u.pathname.replace(/\/+$/, '');
@@ -30,8 +30,14 @@
 
   async function tmdbFetch(apikeyOrProxy, path) {
     if (!apikeyOrProxy) throw new Error('No API key or proxy configured. Click the settings gear in the top right to configure.');
-    if (/^https?:\/\//i.test(apikeyOrProxy)) {
-      const proxyUrl = new URL(apikeyOrProxy);
+    const trimmed = apikeyOrProxy.trim();
+    if (trimmed.includes('://')) {
+      let proxyUrl;
+      try {
+        proxyUrl = new URL(trimmed);
+      } catch (e) {
+        throw new Error('Invalid proxy URL format.');
+      }
       if (proxyUrl.protocol !== 'http:' && proxyUrl.protocol !== 'https:') {
         throw new Error('Invalid proxy protocol. Must be HTTP or HTTPS.');
       }
@@ -40,11 +46,10 @@
       if (!res.ok) throw new Error('Proxy error: ' + res.status);
       return res.json();
     } else {
-      const sanitizedKey = apikeyOrProxy.trim();
-      if (!/^[a-zA-Z0-9_-]+$/.test(sanitizedKey)) {
+      if (!/^[a-zA-Z0-9_-]+$/.test(trimmed)) {
         throw new Error('Invalid TMDB API key format. Key should be alphanumeric.');
       }
-      const url = 'https://api.themoviedb.org/3' + path + (path.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(sanitizedKey) + '&language=en-US';
+      const url = 'https://api.themoviedb.org/3' + path + (path.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(trimmed) + '&language=en-US';
       const res = await fetch(url);
       if (!res.ok) {
         if (res.status === 401) throw new Error('Invalid TMDB API Key. Please check your key in settings.');

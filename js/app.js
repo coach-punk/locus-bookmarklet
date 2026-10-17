@@ -562,6 +562,9 @@
 
   function sanitizeGeneratorUrl(url) {
     const trimmed = (url || '').trim();
+    if (/['"<>;\s]/.test(trimmed)) {
+      return getDefaultGeneratorUrl();
+    }
     try {
       const parsed = new URL(trimmed);
       if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
