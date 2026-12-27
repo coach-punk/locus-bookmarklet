@@ -2,12 +2,12 @@
 
 <div align="center">
 
-![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)
 ![TMDB API](https://img.shields.io/badge/TMDB-API_v3-01b4e4.svg)
 ![Type](https://img.shields.io/badge/Platform-Static_Web_App-blue.svg)
-![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)
+![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-black.svg)
 
-**A sleek, self-hosted web app and 1-click browser bookmarklet to extract metadata from TMDB and assemble custom-formatted Markdown reviews.**
+**A self-hosted web app and browser bookmarklet that extracts TMDB metadata and assembles Markdown reviews.**
 
 [Features](#features) • [Quick Start](#quick-start) • [Bookmarklet Setup](#bookmarklet-setup) • [Template Guide](#customizing-your-review-template) • [Licensing & TMDB](#license--attribution)
 
@@ -23,7 +23,7 @@ It was created because there were bookmarklets for TMDB, but none that were easy
 
 ### Scope & Evolution
 
-Originally prototyped as `locus-movies`—a heavier full-stack Next.js, NextAuth, and Docker containerized setup—the project was radically simplified and refocused into **Locus TMDB Reviewer** (`locus-bookmarklet`). By eliminating complex backends, databases, and Docker overhead in favor of a lean, zero-dependency client-side architecture, Locus delivers an effortless 1-click review experience that runs on GitHub Pages, Cloudflare Pages, or a 1-line local server, storing your API keys and templates privately in your browser.
+Originally prototyped as `locus-movies`—a full-stack Next.js, NextAuth, and Docker setup—the project was reduced to **Locus TMDB Reviewer** (`locus-bookmarklet`). It is a zero-dependency client-side app that runs on GitHub Pages, Cloudflare Pages, or a local server, and stores API keys and templates in the browser.
 
 Locus TMDB Reviewer is built as a **pure client-side static web application**:
 
@@ -36,12 +36,12 @@ Locus TMDB Reviewer is built as a **pure client-side static web application**:
 
 ## Features
 
-- 📑 **Universal Template Engine**: Reads templates from `ttm-template/` or lets you live-edit and save templates directly in the browser preferences.
-- ⚙️ **Collapsible Preferences Drawer**: Seamlessly configure your TMDB API key, auto-detect your generator URL, and customize templates without visual clutter.
-- 📺 **Movies, TV Shows & Seasons**: Full support for both feature films and episodic television series (including season-specific posters, air dates, and titles).
-- 🏷️ **Customizable Slug & Filenames**: Automatically derives clean slugs from titles, types, and IDs with automatic season appending for TV series (e.g. `dune-part-two-movie-693134` or `silo-tv-125988-season-1`), fully editable before export.
-- 📋 **1-Click Copy & Download**: Live Markdown syntax preview with instant clipboard copying or `.md` file download named `<premiereDate>-<slug>.md`.
-- 🔖 **Smart Bookmarklet Companion**: Auto-detects your active hosting address and provides easy drag-and-drop or manual bookmark installation.
+- **Template engine**: Reads templates from `ttm-template/` or lets you edit and save templates in Preferences.
+- **Preferences**: Configure the TMDB API key, auto-detect the generator URL, and edit templates.
+- **Movies, TV shows, and seasons**: Feature films and episodic series, including season posters, air dates, and titles.
+- **Slugs and filenames**: Derives slugs from titles, types, and IDs, with season appending for TV (e.g. `dune-part-two-movie-693134` or `silo-tv-125988-season-1`). Editable before export.
+- **Copy and download**: Markdown preview with clipboard copy or `.md` download named `<premiereDate>-<slug>.md`.
+- **Bookmarklet**: Auto-detects the hosting address and supports drag-and-drop or manual bookmark installation.
 
 ---
 
@@ -55,7 +55,7 @@ Host Locus TMDB Reviewer online for free so your bookmarklet works seamlessly ac
 2. In your repository on GitHub ([coach-punk/locus-bookmarklet](https://github.com/coach-punk/locus-bookmarklet)), go to **Settings &rarr; Pages**.
 3. Under **Branch**, select `main` and `/ (root)`, then click **Save**.
 4. Your site will be live at: **[https://coach-punk.github.io/locus-bookmarklet/](https://coach-punk.github.io/locus-bookmarklet/)**.
-5. Open your live URL, click the gear icon (**⚙️**) in the top-right, enter your free [TMDB v3 API Key](https://www.themoviedb.org/settings/api), and save!
+5. Open your live URL, click the gear icon in the top-right, enter your free [TMDB v3 API Key](https://www.themoviedb.org/settings/api), and save.
 
 ### Option 2: Run on a Local Web Server
 
@@ -66,8 +66,8 @@ If you prefer running locally with Python:
    python3 -m http.server 8000 --bind 127.0.0.1
    ```
 2. Visit **[http://localhost:8000/](http://localhost:8000/)** in your browser.
-3. Configure your API key in **⚙️ Preferences**.
-4. Drag the **Locus Reviewer** bookmarklet button to your browser bookmarks bar!
+3. Configure your API key in Preferences.
+4. Drag the **Locus TMDB Reviewer** bookmarklet button to your browser bookmarks bar.
 
 > [!TIP]
 > **Why not open `index.html` directly via `file:///`?**
@@ -80,10 +80,10 @@ If you prefer running locally with Python:
 The bookmarklet allows you to generate a markdown review in a single click while browsing any TMDB movie or TV series.
 
 1. Open your hosted or local Locus page.
-2. Click the gear icon (**⚙️**) &rarr; select the **Bookmarklet** tab.
+2. Click the gear icon &rarr; select the **Bookmarklet** tab.
 3. Ensure your **Generator Target URL** matches where Locus is running (click **Auto-Detect** to fill automatically).
 4. **Install**:
-   - **Drag & Drop**: Drag the purple **TMDB to MD** button directly to your browser's Bookmarks/Favorites bar.
+   - **Drag & Drop**: Drag the **Locus TMDB Reviewer** button directly to your browser's Bookmarks/Favorites bar.
    - **Manual**: Click **Copy Bookmarklet Code**, create a new bookmark in your browser, and paste the code into the bookmark URL field.
 5. **Usage**:
    - Navigate to any movie or TV show page on TMDB (e.g. `https://www.themoviedb.org/movie/271110` or `https://www.themoviedb.org/tv/1429`).
@@ -96,7 +96,7 @@ The bookmarklet allows you to generate a markdown review in a single click while
 
 ## Customizing Your Review Template
 
-Locus loads its starting layout from `ttm-template/<premiereDate>-<slug>.txt` (or `.md`). You can also edit and save your active template directly inside Preferences (**⚙️** &rarr; **Template**).
+Locus loads its starting layout from `ttm-template/<premiereDate>-<slug>.txt` (or `.md`). You can also edit and save your active template in Preferences (gear icon &rarr; **Template**).
 
 ### Front Matter Freedom
 
