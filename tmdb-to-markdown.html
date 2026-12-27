@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/modal.css" />
@@ -32,14 +32,14 @@
             <h1>Locus</h1>
             <span class="brand-tag">TMDB Reviewer</span>
           </div>
-          <p class="brand-subtitle">Self-hosted review generator &amp; 1-click browser bookmarklet</p>
+          <p class="brand-subtitle">TMDB metadata to Markdown reviews</p>
         </div>
       </div>
       <div class="header-actions">
         <a href="https://1oc.us" target="_blank" rel="noopener noreferrer" class="header-icon-link"
           title="Visit Locus (1oc.us)" aria-label="Locus Website" id="headerLocusLink">
           <svg width="20" height="20" viewBox="0 0 200 200"
-            style="border-radius: 4px; overflow: hidden; display: block;">
+            style="border-radius: 0; overflow: hidden; display: block;">
             <rect width="200" height="200" fill="#222222"></rect>
             <g fill="#ffffff"
               transform="matrix(10.69010989010989,0,0,10.69010989010989,31.208598747646832,176.00605761245055)"
@@ -55,7 +55,7 @@
               d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
           </svg>
         </a>
-        <button id="openSettings" class="settings-btn" title="Settings & TMDB API Key" aria-label="Settings">
+        <button id="openSettings" class="settings-btn" title="Settings and TMDB API key" aria-label="Settings">
           <svg viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3"></circle>
             <path
@@ -67,19 +67,15 @@
       </div>
     </header>
 
-    <!-- Missing Key Alert Banner -->
     <div id="apiBanner" class="api-banner">
-      <span>⚠️ <strong>TMDB API Key missing.</strong> Configure your API key or proxy to enable metadata
-        extraction.</span>
-      <button id="bannerSettingsBtn" class="btn-banner">Configure Now</button>
+      <span><strong>TMDB API key missing.</strong> Add a key or proxy to fetch metadata.</span>
+      <button id="bannerSettingsBtn" class="btn-banner">Configure</button>
     </div>
 
-    <!-- Main Workspace -->
     <div class="app-layout">
-      <!-- Input Panel -->
       <div class="card">
         <div class="card-title">
-          <span>Metadata Source</span>
+          <span>Source</span>
           <span id="activeTemplateBadge" class="template-badge">ttm-template</span>
         </div>
 
@@ -93,7 +89,7 @@
           <div class="form-group">
             <label for="slug">
               Slug
-              <span class="label-hint">(used for file name & &lt;slug&gt;)</span>
+              <span class="label-hint">(filename and &lt;slug&gt;)</span>
             </label>
             <input id="slug" type="text" placeholder="e.g. captain-america-civil-war-movie-271110" autocomplete="off" />
           </div>
@@ -126,15 +122,15 @@
                 </div>
               </div>
               <div class="season-col">
-                <label for="season">Season <span class="label-hint">(TV only)</span></label>
-                <input id="season" type="text" placeholder="e.g. Season 1 or 1" />
+                <label for="season">Season <span class="label-hint">(TV)</span></label>
+                <input id="season" type="text" placeholder="Season 1" />
               </div>
             </div>
           </div>
 
           <div class="form-group">
             <label for="notes">Notes <span class="label-hint">(optional)</span></label>
-            <textarea id="notes" rows="3" placeholder="Add personal notes or quick review..."></textarea>
+            <textarea id="notes" rows="3" placeholder="Personal notes or a short review"></textarea>
           </div>
 
           <button id="generate" type="button" class="btn btn-primary">
@@ -146,7 +142,6 @@
         </form>
       </div>
 
-      <!-- Preview Panel -->
       <div class="card preview-container">
         <div class="preview-header">
           <div class="filename-pill" id="filenameDisplay" title="Output filename">&lt;premiereDate&gt;-&lt;slug&gt;.md
@@ -169,15 +164,13 @@
             </button>
           </div>
         </div>
-        <pre id="output">Paste a TMDB link on the left and click "Assemble Markdown" to preview your template.</pre>
+        <pre id="output">Paste a TMDB link and click Assemble Markdown to preview the template.</pre>
       </div>
     </div>
 
-    <!-- Bookmarklet Helper Strip -->
     <div class="helper-bar">
       <div class="helper-bar-content">
-        <span>💡 <strong>Quick Access:</strong> Drag this button to your bookmarks bar to review TMDB pages in one
-          click:</span>
+        <span>Drag this button to the bookmarks bar to review a TMDB page in one click:</span>
         <a id="bookmarkletLink" class="bookmarklet-chip" href="javascript:void(0)" title="Drag to your Bookmarks Bar">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -186,12 +179,11 @@
         </a>
       </div>
       <button id="openBookmarkletHelp" type="button" class="btn btn-secondary btn-guide">
-        ⚙️ Bookmarklet Setup & Guide
+        Bookmarklet setup
       </button>
     </div>
   </div>
 
-  <!-- Settings Dialog -->
   <dialog id="settingsDialog">
     <div class="modal-header">
       <h2>
@@ -201,12 +193,11 @@
             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
           </path>
         </svg>
-        Preferences & Setup
+        Preferences
       </h2>
       <button id="closeSettingsBtn" class="modal-close" aria-label="Close">&times;</button>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="modal-tabs">
       <button type="button" class="tab-btn active" data-tab="apikey">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -235,7 +226,6 @@
       </button>
     </div>
 
-    <!-- Tab 1: API Key -->
     <div class="tab-pane active" id="tab-apikey">
       <div class="form-group">
         <label for="settingsApiKey">TMDB API Key or Proxy Endpoint</label>
@@ -244,28 +234,22 @@
           <button id="toggleApiKeyVisibility" type="button" class="btn btn-secondary btn-toggle-key">Show</button>
         </div>
         <p class="hint-apikey">
-          Stored securely in your local browser storage. You can obtain a free API key at <a
+          Stored in this browser only. Get a free API key at <a
             href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer"
             class="link-accent">themoviedb.org/settings/api</a>.
         </p>
       </div>
     </div>
 
-    <!-- Tab 2: Bookmarklet Setup -->
     <div class="tab-pane" id="tab-bookmarklet">
-      <div id="fileProtocolNotice"
-        style="display:none; background:rgba(239, 68, 68, 0.12); border:1px solid rgba(239, 68, 68, 0.35); border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:13px; color:#fca5a5; line-height:1.5;">
-        <strong style="color:#f87171;">⚠️ Notice for Microsoft Edge & Chrome Users:</strong><br />
-        You are currently viewing this file via <code>file:///</code>. Due to browser security restrictions, Edge and
-        Chrome strictly prohibit scripts on external websites (like TMDB) from opening <code>file://</code> URLs.
-        Bookmarklets created with a <code>file://</code> URL will fail silently.<br /><br />
-        <strong>To make the bookmarklet work in Edge:</strong>
-        <ol style="margin:6px 0 0 18px; padding:0;">
-          <li>Run <code
-              style="background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:4px; color:#fff;">python3 -m http.server 8000 --bind 127.0.0.1</code>
-            in your terminal.</li>
-          <li>Set the Target URL below to <strong><code>http://localhost:8000/</code></strong>.
-          </li>
+      <div id="fileProtocolNotice" class="file-protocol-notice">
+        <strong>Notice for Microsoft Edge and Chrome:</strong><br />
+        This page is open via <code>file:///</code>. Edge and Chrome block scripts on sites such as TMDB from opening
+        <code>file://</code> URLs, so a bookmarklet aimed at a local file will fail.<br /><br />
+        <strong>To make the bookmarklet work:</strong>
+        <ol>
+          <li>Run <code>python3 -m http.server 8000 --bind 127.0.0.1</code> in this folder.</li>
+          <li>Set the Target URL below to <strong><code>http://localhost:8000/</code></strong>.</li>
         </ol>
       </div>
 
@@ -277,7 +261,7 @@
           <button id="resetUrlBtn" type="button" class="btn btn-secondary btn-autodetect">Auto-Detect</button>
         </div>
         <p class="hint-generator">
-          The address of this generator page that the bookmarklet will open when clicked on TMDB.
+          The address of this generator page. The bookmarklet opens it from a TMDB title.
         </p>
       </div>
 
@@ -297,31 +281,27 @@
         <textarea id="bookmarkletCodePreview" class="template-editor-box editor-bookmarklet" readonly></textarea>
       </div>
 
-      <!-- Setup Guide Card -->
       <div class="setup-guide-card">
-        <h4>📖 How to Set Up Your Bookmarklet</h4>
+        <h4>Bookmarklet setup</h4>
         <ul>
-          <li><strong>Option 1 (Drag & Drop):</strong> Drag the purple <span class="highlight-purple">Locus TMDB
-              Reviewer</span> button above directly onto your browser's Bookmarks Bar.</li>
-          <li><strong>Option 2 (Manual / Safari):</strong> Click <em>Copy Bookmarklet Code</em>. Create a new bookmark
-            for any page, edit the bookmark, and paste the code into the URL field.</li>
+          <li><strong>Drag and drop:</strong> Drag the <span class="highlight-purple">Locus TMDB
+              Reviewer</span> button onto the bookmarks bar.</li>
+          <li><strong>Manual / Safari:</strong> Click <em>Copy Bookmarklet Code</em>, create a bookmark, and paste the
+            code into the URL field.</li>
         </ul>
 
         <div class="server-callout">
-          <strong>💻 Serving from a Local Folder (<code>file:///</code>) vs. Web Server:</strong><br />
-          If you open this directly from a folder (e.g. <code>file:///Users/.../index.html</code>), note that
-          some browsers (like Safari and Chrome) restrict scripts on <code>themoviedb.org</code> from opening local
-          <code>file:///</code> URLs due to sandbox security.<br /><br />
-          <strong>💡 Recommended:</strong> Run a lightweight local server in this directory:
+          <strong>Local folder (<code>file:///</code>) vs. web server:</strong><br />
+          Opening this file from disk can fail in Safari and Chrome because those browsers restrict TMDB scripts from
+          opening <code>file:///</code> URLs.<br /><br />
+          <strong>Recommended:</strong> run a local server in this directory:
           <div class="code-pill">python3 -m http.server 8000 --bind 127.0.0.1</div>
           Then open <a href="http://localhost:8000/" target="_blank" rel="noopener noreferrer"
-            class="link-sky">http://localhost:8000/</a>, click <strong>Auto-Detect</strong>
-          above, and save. The bookmarklet will work seamlessly across all browsers!
+            class="link-sky">http://localhost:8000/</a>, click <strong>Auto-Detect</strong>, and save.
         </div>
       </div>
     </div>
 
-    <!-- Tab 3: Template -->
     <div class="tab-pane" id="tab-template">
       <div class="form-group">
         <div class="template-header-row">
@@ -344,7 +324,6 @@
       </div>
     </div>
 
-    <!-- Tab 4: Rating Settings -->
     <div class="tab-pane" id="tab-rating">
       <div class="rating-config-section">
         <h4>Rating Scale (Max Stars)</h4>
@@ -390,10 +369,8 @@
     </div>
   </dialog>
 
-  <!-- Toast Alert -->
   <div id="toast" class="toast">Action completed</div>
 
-  <!-- Sticky Footer -->
   <footer class="app-sticky-footer">
     <div class="footer-inner">
       <div class="footer-left">
@@ -407,7 +384,7 @@
           <span class="footer-badge">MIT</span>
         </a>
         <span class="footer-sep">•</span>
-        <span class="footer-sub">TMDB to Markdown Generator</span>
+        <span class="footer-sub">TMDB to Markdown</span>
       </div>
 
       <div class="footer-right">

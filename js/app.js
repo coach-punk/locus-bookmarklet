@@ -136,7 +136,7 @@
 
     updateKeyStatusUI();
     closeSettings();
-    showToast('Settings saved successfully');
+    showToast('Settings saved');
 
     if (lastFetchedData) {
       renderMarkdownFromTemplate(lastFetchedData);
@@ -513,7 +513,7 @@
       };
 
       renderMarkdownFromTemplate(lastFetchedData);
-      showToast('Markdown assembled with template!');
+      showToast('Markdown assembled');
     } catch (err) {
       alert(err.message);
     } finally {
@@ -533,7 +533,7 @@
       const originalContent = copyBtn.innerHTML;
       copyBtn.innerHTML = `<span>✓ Copied!</span>`;
       setTimeout(() => { copyBtn.innerHTML = originalContent; }, 2000);
-      showToast('Markdown copied to clipboard!');
+      showToast('Markdown copied to clipboard');
     } catch (e) {
       alert('Copy failed: ' + e.message);
     }
@@ -634,7 +634,7 @@
         const orig = btn.textContent;
         btn.textContent = '✓ Copied!';
         setTimeout(() => { btn.textContent = orig; }, 2000);
-        showToast('Bookmarklet code copied to clipboard!');
+        showToast('Bookmarklet code copied to clipboard');
       } catch (e) {
         alert('Copy failed: ' + e.message);
       }
