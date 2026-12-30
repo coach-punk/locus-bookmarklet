@@ -4,7 +4,8 @@
   "description": "TMDB bookmarklet and static Markdown review generator",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/security.test.js"
+    "test": "node --test tests/security.test.js tests/demo.test.js",
+    "build:demo": "node scripts/build-demo.mjs"
   },
   "keywords": [
     "tmdb",

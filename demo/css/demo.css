@@ -1,0 +1,82 @@
+.demo-banner {
+  background: var(--banner-bg);
+  border: 1px solid var(--warning);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-5);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.demo-banner p {
+  font-size: 0.875rem;
+  color: var(--banner-text);
+  max-width: 72ch;
+  margin: 0;
+}
+
+.demo-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.demo-banner a {
+  color: var(--banner-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.demo-sample-preview {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  margin-bottom: var(--space-4);
+}
+
+.demo-sample-preview img {
+  width: 80px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  flex-shrink: 0;
+}
+
+.demo-sample-preview p {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  max-width: 58ch;
+  margin: 0;
+}
+
+.demo-disabled-note {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  max-width: 72ch;
+  margin-top: var(--space-2);
+}
+
+body.demo-mode #apiBanner {
+  display: none;
+}
+
+body.demo-mode .header-icon-link,
+body.demo-mode .footer-project-link,
+body.demo-mode .tmdb-badge-link {
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .demo-banner {
+    align-items: flex-start;
+  }
+
+  .demo-sample-preview {
+    flex-direction: column;
+  }
+}

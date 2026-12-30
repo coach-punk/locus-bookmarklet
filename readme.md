@@ -184,6 +184,18 @@ Any top-level property returned by the [TMDB API][tmdb-docs] can also be referen
 
 ---
 
+## Demo Build
+
+A static demo of the same reviewer UI can be hosted without a TMDB API key. It uses fictional sample titles and placeholder artwork. Visitors can pick a title, rate it, and copy the Markdown. The live app is unchanged.
+
+```bash
+npm run build:demo
+```
+
+That writes a static bundle to `dist/demo/`. Serve that folder at `/demos/bookmarklet/` on a static host such as Cloudflare Pages. `index.html` is the entry file. Relative asset paths expect the demo URL to end with `/` or `index.html`. No server, API key, login, or third-party requests are required. Demo pages include `<meta name="robots" content="noindex">`.
+
+Copy the contents of `dist/demo/` so `index.html` sits at `/demos/bookmarklet/index.html`. A SPA fallback is not required. If the host sends a Content-Security-Policy header, use the policy in `dist/demo/_headers` (or at least allow `'self'` for scripts, styles, fonts, images, and connections).
+
 ## Project Structure
 
 ```text
@@ -191,6 +203,8 @@ locus-bookmarklet/
 ├── index.html            # Main web application (GitHub Pages entry point)
 ├── tmdb-to-markdown.html # Web application (alternate entry point)
 ├── locus.js              # Standalone bookmarklet snippet
+├── demo/                 # Demo-only CSS, JS, fonts, and headers
+├── scripts/build-demo.mjs # Builds the static demo into dist/demo
 ├── ttm-template/         # Default template directory
 │   └── <premiereDate>-<slug>.txt
 ├── example/              # Sample generated review outputs
